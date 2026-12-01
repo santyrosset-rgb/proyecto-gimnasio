@@ -1,135 +1,88 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="color-scheme" content="light">
-    <title>Nacho quick</title>
-    <style>
-        :root {
-            color-scheme: light;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gimnasio El Nacho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root { --oscuro:#0b4f48; --profundo:#062f2b; --menta:#6fd3c6; --menta-clara:#9be3da; --fondo:#f3fbf9; --texto:#17332f; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:'Archivo',Arial,sans-serif; background:var(--profundo); color:#d8f3ee; line-height:1.6; }
 
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f6fcfb;
-            margin: 0;
-            padding: 0;
-            color: #1f4a45;
-        }
+/* Barra superior */
+.barra { background:var(--profundo); border-bottom:3px solid var(--menta); position:sticky; top:0; z-index:10; }
+.barra-interna { max-width:1200px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+.marca { font-stretch:125%; font-weight:900; font-size:24px; color:var(--menta-clara); text-decoration:none; line-height:1; }
+nav { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+nav a, nav summary { font-stretch:112%; font-weight:700; font-size:15px; color:#fff; text-decoration:none; cursor:pointer; list-style:none; }
+nav summary::-webkit-details-marker { display:none; }
+nav a:hover, nav summary:hover, nav a:focus-visible, nav summary:focus-visible { color:var(--menta); outline:none; }
+nav details { position:relative; }
+.menu { position:absolute; right:0; top:calc(100% + 12px); background:var(--oscuro); border:2px solid var(--menta); border-radius:10px; padding:8px; min-width:230px; display:flex; flex-direction:column; box-shadow:0 8px 24px rgba(6,47,43,.18); }
+.menu a { padding:9px 12px; border-radius:6px; }
+.menu a:hover { background:rgba(111,211,198,.18); }
 
-        header {
-            background: linear-gradient(90deg, #8fdcd1, #c4f1ea);
-            padding: 20px;
-            color: #0b4f48;
-            font-size: 24px;
-            font-weight: bold;
-        }
+/* Portada (solo en Inicio) */
+.hero { min-height:78vh; display:grid; place-items:center; text-align:center; padding:80px 24px; color:#fff;
+        background:linear-gradient(rgba(6,47,43,.55), rgba(6,47,43,.35)), url('/fotogimnasio.jpg') center/cover no-repeat; }
+.hero h1 { font-stretch:125%; font-weight:900; font-size:clamp(36px,7vw,84px); line-height:1.02; margin:0 auto 22px; max-width:900px; }
+.hero p { font-size:clamp(17px,2vw,21px); max-width:60ch; margin:0 auto 34px; }
+.botones { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+.btn { display:inline-block; padding:14px 30px; border-radius:999px; font-stretch:112%; font-weight:800; text-decoration:none; transition:background .15s; }
+.btn-lleno { background:var(--menta); color:var(--profundo); }
+.btn-lleno:hover { background:var(--menta-clara); }
+.btn-borde { border:2px solid #fff; color:#fff; }
+.btn-borde:hover { background:rgba(255,255,255,.15); }
 
-        .layout {
-            display: flex;
-        }
+.datos { background:var(--oscuro); color:#fff; display:flex; justify-content:center; flex-wrap:wrap; gap:10px 56px; padding:22px 24px; text-align:center; }
+.datos strong { font-stretch:125%; font-weight:800; color:var(--menta-clara); }
 
-        nav {
-            background-color: #e6f6f3;
-            width: 200px;
-            min-height: 100vh;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
+.info { max-width:1100px; margin:0 auto; padding:56px 24px 16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:32px; }
+.info div { border-left:4px solid var(--menta); padding-left:18px; }
+.info h3 { font-stretch:118%; font-weight:800; color:var(--menta-clara); margin:0 0 6px; font-size:18px; }
+.info p { margin:0; }
+.info a { color:var(--menta); }
 
-        nav a {
-            color: #1b6b62;
-            text-decoration: none;
-            padding: 8px 14px;
-            border-radius: 4px;
-            font-size: 14px;
-        }
+/* Contenido de las demás páginas */
+.contenedor { padding-bottom:48px; }
+.card { max-width:1000px; margin:40px auto 0; background:#dff3ef; color:var(--texto); border-radius:14px; padding:32px 36px; box-shadow:0 4px 18px rgba(0,0,0,.35); overflow-x:auto; }
+.card h2 { font-stretch:125%; font-weight:800; color:var(--oscuro); margin:0 0 20px; padding-bottom:10px; border-bottom:2px solid var(--menta); }
 
-        nav a:hover {
-            background-color: #a8e6dd;
-            color: #0b4f48;
-        }
+form input[type="text"], form input[type="number"], form select { padding:8px 10px; border:1px solid #9bcfc8; border-radius:4px; font-size:14px; font-family:inherit; min-width:260px; }
+form button[type="submit"] { padding:8px 22px; background:linear-gradient(90deg,#6fd3c6,#9be3da); color:#0b4f48; border:none; border-radius:4px; font-size:14px; font-weight:700; cursor:pointer; margin-top:8px; }
+form button[type="submit"]:hover { background:#5cc7b9; }
 
-        .contenedor {
-            flex: 1;
-            padding: 30px;
-        }
-
-        .card {
-            background-color: white;
-            border: 1px solid #d2eeea;
-            border-radius: 6px;
-            padding: 25px;
-            max-width: 750px;
-        }
-
-        .card h2 {
-            color: #1f9a8d;
-            margin-bottom: 15px;
-            font-size: 1.3rem;
-            border-bottom: 2px solid #8fdcd1;
-            padding-bottom: 8px;
-        }
-
-        .card p {
-            padding: 8px 0;
-            font-size: 0.95rem;
-        }
-
-        form p {
-            margin-bottom: 12px;
-            border-bottom: none;
-        }
-
-        form input[type="text"],
-        form input[type="email"],
-        form input[type="number"],
-        form select {
-            display: block;
-            margin-top: 4px;
-            padding: 7px 10px;
-            border: 1px solid #bfe5de;
-            border-radius: 4px;
-            font-size: 14px;
-            width: 300px;
-        }
-
-        form button[type="submit"] {
-            padding: 8px 22px;
-            background: linear-gradient(90deg, #6fd3c6, #9be3da);
-            color: #0b4f48;
-            border: none;
-            border-radius: 4px;
-            font-size: 14px;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-
-        form button[type="submit"]:hover {
-            background: #5cc7b9;
-        }
-    </style>
+@media (max-width:700px) { .card { margin:24px 12px 0; padding:24px 18px; } }
+</style>
 </head>
 <body>
 
-    <header>GIMNASIO "El nacho"</header>
-
-    <div class="layout">
+<header class="barra">
+    <div class="barra-interna">
+        <a class="marca" href="/">Gimnasio El Nacho</a>
         <nav>
             <a href="/">Inicio</a>
-            <a href="/clientes">Alumnos</a>
+            <a href="/clientes">Clientes</a>
             <a href="/profesores">Profesores</a>
-            <a href="/registroclientes">Registrar Alumno</a>
-            <a href="/registroprofe">Registrar Profesor</a>
             <a href="/maquinaria">Maquinaria</a>
+            <details>
+                <summary>Agregar &#9662;</summary>
+                <div class="menu">
+                    <a href="/registroclientes">Agregar nuevo cliente</a>
+                    <a href="/registroprofe">Agregar nuevo profesor</a>
+                    <a href="/registromaquina">Agregar máquina</a>
+                </div>
+            </details>
         </nav>
-
-        <div class="contenedor">
-            {contenido}
-        </div>
     </div>
+</header>
+
+<main class="contenedor">
+    {contenido}
+</main>
 
 </body>
 </html>

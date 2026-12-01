@@ -68,22 +68,30 @@ class MiServidor(BaseHTTPRequestHandler):
             self.wfile.write(imagen)
 
         elif self.path == '/maquinaria':
-            maquinas = [
-                ("maquina1.jpg", "Multifuerza con poleas", "Estructura con barra guiada, poleas altas y bajas y soportes para discos. Sirve para hacer sentadillas, press y ejercicios con poleas en un mismo lugar."),
-                ("maquina2.jpg", "Prensa de piernas", "Máquina inclinada con discos donde se empuja una plataforma con las piernas. Trabaja cuádriceps y glúteos."),
-                ("maquina3.jpg", "Rack funcional", "Rack con dos poleas regulables, barra para dominadas y soportes para discos. Se usa para entrenamiento funcional y ejercicios con barra."),
-                ("maquina4.jpg", "Banco de press plano", "Banco con soportes para la barra olímpica. Se usa para hacer press de pecho."),
-                ("maquina5.jpg", "Jalón al pecho", "Máquina con asiento y apoyo para las piernas, donde se tira de una barra hacia abajo. Trabaja la espalda y los brazos."),
-                ("maquina6.jpg", "Cinta de correr", "Cinta con pantalla para elegir velocidad e inclinación. Se usa para caminar, trotar y correr."),
-                ("maquina7.jpg", "Máquina de dorsales", "Máquina con selector de peso donde se tira de las manijas hacia abajo. Trabaja la espalda."),
-                ("maquina8.jpg", "Press de pecho", "Máquina sentada con selector de peso. Se empujan las manijas hacia adelante para trabajar pecho, hombros y tríceps."),
-            ]
+            try:
+                conexion = mysql.connector.connect(
+                    host="localhost",
+                    user="root",
+                    password="",
+                    database="mi_ignacio"
+                )
+                cursor = conexion.cursor()
+                cursor.execute("SELECT foto, nombre, descripcion FROM maquinaria")
+                maquinas = cursor.fetchall()
+                cursor.close()
+                conexion.close()
+            except Exception as e:
+                self.send_error(500, f"Error: {e}")
+                return
 
             contenido = "<div class='card'>"
             contenido += "<h2>Maquinaria</h2>"
             for foto, nombre, descripcion in maquinas:
+                imagen = ""
+                if foto:
+                    imagen = f"<img src='/maquinaria/{foto}' width='200'><br>"
                 contenido += f"""<div style="margin: 16px 0;">
-                    <img src='/maquinaria/{foto}' width='200'><br>
+                    {imagen}
                     <strong>{nombre}</strong><br>
                     {descripcion}
                 </div>"""
@@ -256,6 +264,24 @@ class MiServidor(BaseHTTPRequestHandler):
             self.wfile.write(html.encode('utf-8'))
 
        
+
+        elif self.path == '/registromaquina':
+            contenido = """
+            <div class="card">
+                <h2>Registrar Máquina</h2>
+                <form method="POST" action="/guardar_maquina" enctype="multipart/form-data">
+                    <p>Nombre:<br><input type="text" name="nombre" maxlength="100" required></p>
+                    <p>Descripción:<br><input type="text" name="descripcion" maxlength="300" required></p>
+                    <p>Foto:<br><input type="file" name="foto" accept="image/*"></p>
+                    <p><button type="submit">Guardar</button></p>
+                </form>
+            </div>
+            """
+            html = self.plantilla(contenido)
+            self.send_response(200)
+            self.send_header('Content-type', 'text/html; charset=utf-8')
+            self.end_headers()
+            self.wfile.write(html.encode('utf-8'))
 
         elif self.path.startswith('/modificar_cliente'):
             from urllib.parse import urlparse, parse_qs
@@ -453,6 +479,59 @@ class MiServidor(BaseHTTPRequestHandler):
 
             self.send_response(303)
             self.send_header('Location', '/profesores')
+            self.end_headers()
+
+        elif self.path == '/guardar_maquina':
+            longitud = int(self.headers['Content-Length'])
+            datos = self.rfile.read(longitud)
+
+            limite = self.headers['Content-Type'].split('boundary=')[1].encode()
+            partes = datos.split(b'--' + limite)
+
+            nombre = ''
+            descripcion = ''
+            foto = b''
+
+            for parte in partes:
+                if b'name="foto"' in parte:
+                    foto = parte.split(b'\r\n\r\n', 1)[1][:-2]
+                elif b'name="nombre"' in parte:
+                    nombre = parte.split(b'\r\n\r\n', 1)[1].strip().decode('utf-8')
+                elif b'name="descripcion"' in parte:
+                    descripcion = parte.split(b'\r\n\r\n', 1)[1].strip().decode('utf-8')
+
+            try:
+                conexion = mysql.connector.connect(
+                    host="localhost",
+                    user="root",
+                    password="",
+                    database="mi_ignacio"
+                )
+                cursor = conexion.cursor()
+                cursor.execute(
+                    "INSERT INTO maquinaria (nombre, descripcion, foto) VALUES (%s, %s, %s)",
+                    (nombre, descripcion, "")
+                )
+                id_nuevo = cursor.lastrowid
+                if foto != b'':
+                    cursor.execute(
+                        "UPDATE maquinaria SET foto = %s WHERE id_maquina = %s",
+                        (f"maquina_{id_nuevo}.jpg", id_nuevo)
+                    )
+                conexion.commit()
+                cursor.close()
+                conexion.close()
+            except Exception as e:
+                self.send_error(500, f"Error al guardar: {e}")
+                return
+
+            if foto != b'':
+                os.makedirs("maquinaria", exist_ok=True)
+                with open(f"maquinaria/maquina_{id_nuevo}.jpg", "wb") as archivo:
+                    archivo.write(foto)
+
+            self.send_response(303)
+            self.send_header('Location', '/maquinaria')
             self.end_headers()
 
         elif self.path == '/eliminar_cliente':
